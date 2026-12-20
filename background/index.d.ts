@@ -177,7 +177,7 @@ declare namespace MarksNS {
     /** tabId */ t?: number;
   }
   interface GlobalMarkV1 { tabId: number; url: string; /** `undefined` is just in case */ scroll?: ScrollInfo }
-  type StoredMarkV2 = /** global marks */ (Ensure<MarkToGo, "u" | "t"> & { s?: ScrollInfo | number })
+  type StoredMarkV2 = /** global marks */ (Ensure<MarkToGo, "u" | "t"> & { s?: ScrollInfo | number; /** tab title */ T?: string })
       | /** local marks */ (ScrollInfo | number)
 }
 

@@ -23,7 +23,7 @@ import {
   executeCommand
 } from "./run_commands"
 import { parseReuse, newTabIndex, openUrlWithActions } from "./open_urls"
-import { FindModeHistory_ } from "./tools"
+import { FindModeHistory_, Marks_ } from "./tools"
 import C = kBgCmd
 
 const DEBUG_OFFSCREEN: BOOL | boolean = false
@@ -184,7 +184,8 @@ export const performFind = (): void | kBgCmd.performFind => {
 }
 
 export const initHelp = (request: FgReq[kFgReq.initHelp], port: Port): Promise<void> => {
-  return initHelpDialog().then((helpDialog): void => {
+  return Promise.all([initHelpDialog(), request.a && request.a.marks && Marks_.fillTitles_(port.s.incognito_)]
+      ).then(([helpDialog]): void => {
     if (!helpDialog) { return }
     const port2 = request.w && getFrames_(port)?.top_ || port,
     isOptionsPage = port2.s.url_.startsWith(CONST_.OptionsPage_)

@@ -124,10 +124,14 @@ const renderMarks_ = (incognito: boolean): NonNullable<CmdOptions[kFgCmd.showHel
       const rawScroll = "u" in stored ? stored.s : (stored as MarksNS.GlobalMarkV1).scroll
       const scroll: MarksNS.ScrollInfo = typeof rawScroll === "number" ? [rawScroll & 0x1fff, rawScroll >>> 13]
           : rawScroll || [0, 0]
+      const title = "u" in stored && stored.T || ""
       const pos = scroll[0] || scroll[1] ? `(${scroll[0]}, ${scroll[1]})` : scroll[2] ? scroll[2] + "" : ""
       rows += '<tr class="HelpMark" role="button" data-mark="' + BgUtils_.escapeText_(name)
           + '">\n\t<td class="HelpTd HelpKeys"><span class="HelpKey">' + BgUtils_.escapeText_(name)
-          + '</span></td>\n\t<td class="HelpTd HelpMarkUrl">' + BgUtils_.escapeText_(url)
+          + '</span></td>\n\t<td class="HelpTd HelpMarkUrl">' + (title
+            ? '<div class="HelpMarkTitle">' + BgUtils_.escapeText_(title) + '</div><div class="HelpMarkSub">'
+              + BgUtils_.escapeText_(url) + "</div>"
+            : BgUtils_.escapeText_(url))
           + '</td>\n\t<td class="HelpTd HelpMarkPos">' + BgUtils_.escapeText_(pos) + "</td>\n</tr>\n"
     }
     const table = '<table class="HelpTables"><tbody><tr><td class="HTablesTop"><table class="HelpTable">'
