@@ -8,7 +8,7 @@ import {
 import * as BgUtils_ from "./utils"
 import {
   Tabs_, Windows_, browser_, tabsGet, getCurWnd, getTabUrl, runtimeError_, browserSessions_, getCurTab, selectTab,
-  selectWndIfNeed, executeScript_
+  selectWndIfNeed, executeScript_, Q_
 } from "./browser"
 import { hostRe_, removeComposedScheme_ } from "./normalize_urls"
 import { prepareReParsingPrefix_ } from "./parse_urls"
@@ -289,6 +289,31 @@ export const Marks_ = { // NOTE: all public members should be static
         : sc2 ? { s: sc2, t: tabId, u: url.slice(0, 8192) } : { t: tabId, u: url.slice(0, 8192) }
     incognito ? (incognitoMarkCache_ || (IncognitoWatcher_.watch_(), set_incognitoMarkCache_(new Map()))).set(key, val)
         : settings_.setInLocal_(key, val)
+    local || tabId < 0 || void Marks_.saveTitle_(key, tabId, incognito)
+  },
+  /** record the title of a global mark's tab, if the tab still shows the marked page */
+  saveTitle_ (key: `${string}|${string}`, tabId: number, incognito: boolean): Promise<void> {
+    return Q_(tabsGet, tabId).then((tab): void => {
+      const cache = incognito ? incognitoMarkCache_ as Map<string, unknown> | null : null
+      const cur = (cache ? cache.get(key) : settings_.getInLocal_(key)) as MarksNS.StoredMarkV2 | string | undefined
+      if (!tab || !tab.title || !cur || typeof cur !== "object" || cur instanceof Array || cur.T
+          || getTabUrl(tab).split("#", 1)[0] !== cur.u.split("#", 1)[0]) { return }
+      const val: MarksNS.StoredMarkV2 = { t: cur.t, u: cur.u, T: tab.title.slice(0, 512) }
+      cur.s != null && (val.s = cur.s)
+      cache ? cache.set(key, val) : settings_.setInLocal_(key, val)
+    })
+  },
+  /** fill in missing titles of global marks whose tabs are still open */
+  fillTitles_ (incognito: boolean): Promise<unknown> {
+    const tasks: Promise<void>[] = [], prefix = Marks_.getLocationKey_("", "")
+    const check = (inIncognito: boolean) => (val: unknown, key: string): void => {
+      const mark = val as MarksNS.StoredMarkV2
+      key.startsWith(prefix) && mark && typeof mark === "object" && !(mark instanceof Array) && !mark.T
+          && mark.t >= 0 && tasks.push(Marks_.saveTitle_(key as `${string}|${string}`, mark.t, inIncognito))
+    }
+    storageCache_.forEach(check(false))
+    incognito && incognitoMarkCache_ && incognitoMarkCache_.forEach(check(true))
+    return Promise.all(tasks)
   },
   goToMark_ (exOpts: KnownOptions<kBgCmd.marksActivate>, request: MarksNS.FgGotoQuery, port: Port
       , lastKey: kKeyCode): void {

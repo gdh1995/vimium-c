@@ -48,6 +48,9 @@ export const activate = (options: CmdOptions[kFgCmd.marks], count: number): void
   keyChar < kChar.minNotNum && keyChar > kChar.maxNotNum && options.n && (count = +keyChar || 10, keyChar = "'")
   if (isEscape_(keyChar)) {
     hudHide()
+  } else if (keyChar === "?") {
+    hudHide()
+    post_({ H: kFgReq.initHelp, a: { marks: true }, w: true })
   } else if ("`'".includes(keyChar)) {
     if (options.a) {
       setPreviousMarkPosition(count)

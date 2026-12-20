@@ -578,6 +578,15 @@ set_contentCommands_([
       box = outerBox.lastChild as SafeHTMLElement
     }
     box.onclick = (box as WithOnAuxclick).onauxclick = Stop_
+    querySelector_unsafe_(".HelpMark", box) && (box.onclick = (event: MouseEventToPrevent): void => {
+      Stop_(event)
+      let row = event.target as Element | null, markName: string | null = null
+      while (row && row !== box && !(markName = row.getAttribute("data-mark"))) { row = row.parentNode as Element | null }
+      if (!markName || event.button) { return }
+      hideHelp!(event)
+      post_<kFgReq.marks>({ H: kFgReq.marks, c: { a: kMarkAction.goto, n: true, s: true, t: "", o: {} },
+          k: kKeyCode.None, l: false, n: markName, s: 0, u: locHref() })
+    })
     suppressCommonEvents(box, MDW)
     if (!OnChrome || Build.MinCVer >= BrowserVer.MinMayNoDOMActivateInClosedShadowRootPassedToFrameDocument
         || chromeVer_ > BrowserVer.MinMayNoDOMActivateInClosedShadowRootPassedToFrameDocument - 1) {

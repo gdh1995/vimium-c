@@ -7,6 +7,8 @@
   "webstore": "Chrome Web Store",
   "edgestore": "MS Edge Add-ons",
   "cmdList": "Zoznam príkazov",
+  "globalMarks": "Globálne značky",
+  "noGlobalMarks": "Zatiaľ žiadne globálne značky. Stlačte m a potom veľké písmeno na vytvorenie.",
   "tipClickToCopy": "Tip: Kliknutím na názov príkazu ho skopírujete do schránky.",
   "cmdParams": " (použite *)",
   "browserHelp": "Skratky prehliadača",

@@ -1,5 +1,6 @@
 import {
-  CONST_, CurCVer_, helpDialogData_, IsEdg_, keyToCommandMap_, OnChrome, OnFirefox, inlineRunKey_
+  CONST_, CurCVer_, helpDialogData_, IsEdg_, keyToCommandMap_, OnChrome, OnFirefox, inlineRunKey_, storageCache_,
+  incognitoMarkCache_
 } from "./store"
 import * as BgUtils_ from "./utils"
 import { browser_ } from "./browser"
@@ -66,12 +67,13 @@ const parseHTML = (template: string): [string, string] => {
 }
 
 export const render_ = (isOptionsPage: boolean, showNames: boolean | null | undefined
-      ): NonNullable<CmdOptions[kFgCmd.showHelpDialog]["h"]> => {
+      , marks?: boolean | null, incognito?: boolean): NonNullable<CmdOptions[kFgCmd.showHelpDialog]["h"]> => {
     i18n_ = helpDialogData_![1] as typeof i18n_
     if (!html_ || helpDialogData_![0]) {
       html_ = parseHTML(helpDialogData_![0]!)
       helpDialogData_![0] = ""
     }
+    if (marks) { return renderMarks_(!!incognito) }
     const commandToKeys = new Map<string, [string, CommandsNS.Item][]>(), hideUnbound = !isOptionsPage
     showNames = isOptionsPage || !!showNames
     keyToCommandMap_.forEach((registry, key): void => {
@@ -90,11 +92,63 @@ export const render_ = (isOptionsPage: boolean, showNames: boolean | null | unde
       title2: title2 && (title2.includes(" ", 1) ? title2 : title2.trimLeft()),
       name2: " - " + (extTrans_("name") as string).split(" - ")[1],
       tip: showNames && i18n_.get("tipClickToCopy") || "",
-      lbPad: showNames ? '\n\t\t<tr><td class="HelpTd TdBottom">&#160;</td></tr>' : ""
+      lbPad: showNames ? '\n\t\t<tr><td class="HelpTd TdBottom">&#160;</td></tr>' : "",
+      advAttr: ""
     });
     const div = html_[1].replace(<RegExpG & RegExpSearchable<1>> /\{\{(\w+)}}/g
         , (_, group: string) => result[group] ?? renderGroup(group, commandToKeys, hideUnbound, showNames!))
     return OnFirefox ? { h: html_[0], b: div } : (html_[0] + div) as any as "html"
+}
+
+const renderMarks_ = (incognito: boolean): NonNullable<CmdOptions[kFgCmd.showHelpDialog]["h"]> => {
+    const prefix = "vimiumGlobalMark|", all: [name: string, value: unknown][] = []
+    const collect = (val: unknown, key: string): void => {
+      if (!key.startsWith(prefix)) { return }
+      const name = key.slice(prefix.length), old = all.findIndex(i => i[0] === name)
+      old >= 0 ? all[old][1] = val : all.push([name, val])
+    }
+    storageCache_.forEach(collect)
+    incognito && incognitoMarkCache_ && incognitoMarkCache_.forEach(collect)
+    all.sort(([a], [b]): number => {
+      const ua = a.toLowerCase() === a ? 0 : 1, ub = b.toLowerCase() === b ? 0 : 1
+      return ua - ub || (a < b ? -1 : a > b ? 1 : 0)
+    })
+    let rows = ""
+    for (const [name, value] of all) {
+      let stored = value as MarksNS.StoredMarkV2 | MarksNS.GlobalMarkV1 | string | null | undefined
+      if (typeof stored === "string") {
+        try { stored = JSON.parse<MarksNS.GlobalMarkV1>(stored) } catch { stored = null }
+      }
+      if (!stored || typeof stored !== "object" || stored instanceof Array) { continue }
+      const url: string = "u" in stored ? stored.u : (stored as MarksNS.GlobalMarkV1).url || ""
+      const rawScroll = "u" in stored ? stored.s : (stored as MarksNS.GlobalMarkV1).scroll
+      const scroll: MarksNS.ScrollInfo = typeof rawScroll === "number" ? [rawScroll & 0x1fff, rawScroll >>> 13]
+          : rawScroll || [0, 0]
+      const title = "u" in stored && stored.T || ""
+      const pos = scroll[0] || scroll[1] ? `(${scroll[0]}, ${scroll[1]})` : scroll[2] ? scroll[2] + "" : ""
+      rows += '<tr class="HelpMark" role="button" data-mark="' + BgUtils_.escapeText_(name)
+          + '">\n\t<td class="HelpTd HelpKeys"><span class="HelpKey">' + BgUtils_.escapeText_(name)
+          + '</span></td>\n\t<td class="HelpTd HelpMarkUrl">' + (title
+            ? '<div class="HelpMarkTitle">' + BgUtils_.escapeText_(title) + '</div><div class="HelpMarkSub">'
+              + BgUtils_.escapeText_(url) + "</div>"
+            : BgUtils_.escapeText_(url))
+          + '</td>\n\t<td class="HelpTd HelpMarkPos">' + BgUtils_.escapeText_(pos) + "</td>\n</tr>\n"
+    }
+    const table = '<table class="HelpTables"><tbody><tr><td class="HTablesTop"><table class="HelpTable">'
+        + '\n\t\t<tbody class="HColumn">\n'
+        + (rows || '<tr><td class="HelpTd HelpCommandInfo">' + (i18n_.get("noGlobalMarks") || "No global marks")
+            + "</td></tr>\n")
+        + "\t\t</tbody>\n\t</table></td></tr></tbody></table>"
+    const title2 = " " + (i18n_.get("globalMarks") || "Global Marks")
+    const result = BgUtils_.safer_<Dict<string>>({
+      title2: title2.includes(" ", 1) ? title2 : title2.trimLeft(),
+      name2: " - " + (extTrans_("name") as string).split(" - ")[1],
+      tip: "", lbPad: "", advAttr: ' style="display: none"'
+    })
+    const tpl = html_![1], start = tpl.indexOf("<!--HCmds-->"), endMark = "<!--/HCmds-->"
+    const body = tpl.slice(0, start) + table + tpl.slice(tpl.indexOf(endMark) + endMark.length)
+    const div = body.replace(<RegExpG & RegExpSearchable<1>> /\{\{(\w+)}}/g, (_, group: string) => result[group] ?? "")
+    return OnFirefox ? { h: html_![0], b: div } : (html_![0] + div) as any as "html"
 }
 
 type StringIncluded<A extends string, S extends string>
