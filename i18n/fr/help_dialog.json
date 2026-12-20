@@ -7,6 +7,8 @@
   "webstore": "Chrome Web Store",
   "edgestore": "Extensions MS Edge",
   "cmdList": "Liste des Commandes",
+  "globalMarks": "Marques globales",
+  "noGlobalMarks": "Aucune marque globale. Appuyez sur m puis sur une lettre majuscule pour en créer une.",
   "tipClickToCopy": "Astuce : Cliquez un nom de commande pour le copier dans le presse-papiers.",
   "cmdParams": " (utilisez *)",
   "browserHelp": "Raccourcis du navigateur",

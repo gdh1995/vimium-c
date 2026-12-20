@@ -203,7 +203,7 @@ export const initHelp = (request: FgReq[kFgReq.initHelp], port: Port): Promise<v
       options = matched && normalizedOptions_(cmdRegistry!) as KnownOptions<C.showHelp> | null || options
     }
     sendFgCmd(kFgCmd.showHelpDialog, true, {
-      h: helpDialog.render_(isOptionsPage, options.commandNames),
+      h: helpDialog.render_(isOptionsPage, options.commandNames, options.marks, port2.s.incognito_),
       o: CONST_.OptionsPage_, f: request.f,
       e: !!options.exitOnClick,
       c: isOptionsPage && !!keyMappingErrors_ || settingsCache_.showAdvancedCommands

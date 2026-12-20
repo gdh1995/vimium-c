@@ -7,6 +7,8 @@
   "webstore": "Chrome Web Store",
   "edgestore": "MS Edge Add-ons",
   "cmdList": "List of Commands",
+  "globalMarks": "Global Marks",
+  "noGlobalMarks": "No global marks yet. Press m and then a capital letter to create one.",
   "tipClickToCopy": "Tip: Click a command name to copy it to the clipboard.",
   "cmdParams": " (use *)",
   "browserHelp": "Browser shortcuts",

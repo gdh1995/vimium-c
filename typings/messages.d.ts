@@ -348,6 +348,7 @@ interface ShowHelpDialogOptions {
   /** forced to show */ f?: false | null
   exitOnClick?: boolean | null
   commandNames?: boolean | null
+  /** show global marks instead of commands */ marks?: boolean | null
 }
 interface TrailingSlashOptions {
   trailingSlash?: boolean | null

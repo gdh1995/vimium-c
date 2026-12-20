@@ -7,6 +7,8 @@
   "webstore": "Chrome 網上應用程式商店",
   "edgestore": "Microsoft Edge 附加元件",
   "cmdList": "全部命令",
+  "globalMarks": "全域標記",
+  "noGlobalMarks": "還沒有全域標記。按 m 再按大寫字母即可建立。",
   "tipClickToCopy": "提示：點擊命令名稱即可複製到剪貼簿。",
   "cmdParams": "（參數：*）",
   "Wiki": "操作手冊",
