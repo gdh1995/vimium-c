@@ -111,8 +111,9 @@
           return res instanceof Response ? res.blob() : res
         })
         .then((image): Promise<unknown> => {
-          if (Build.BTypes === BrowserType.Firefox as number
-                || !!(Build.BTypes & BrowserType.Firefox) && serialized.b! & BrowserType.Firefox) {
+          if ((Build.BTypes === BrowserType.Firefox as number
+                || !!(Build.BTypes & BrowserType.Firefox) && serialized.b! & BrowserType.Firefox)
+              && typeof browser_.clipboard?.setImageData === "function") {
             return new Promise<void>((resolve): void => {
               const reader = new FileReader()
               reader.onload = (): void => { okResult = reader.result as string; resolve() }

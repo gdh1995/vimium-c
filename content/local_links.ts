@@ -8,7 +8,7 @@ import {
   kMediaTag, NONE, querySelector_unsafe_, isStyleVisible_, fullscreenEl_unsafe_, isSafeEl_, docEl_unsafe_, isInert_,
   GetParent_unsafe_, unsafeFramesetTag_old_cr_, isHTML_, querySelectorAll_unsafe_, isNode_, INP, attr_s, supportInert_,
   getMediaTag, getMediaUrl, contains_s, GetShadowRoot_, parentNode_unsafe_s, testMatch, hasTag_,
-  getRootNode_mounted, findSelectorByHost, TryGetShadowRoot_
+  getRootNode_mounted, findSelectorByHost, TryGetShadowRoot_, shadowRootKey_ff
 } from "../lib/dom_utils"
 import {
   getVisibleClientRect_, getVisibleBoundingRect_, getClientRectsForAreas_, getCroppedRect_, boundingRect_,
@@ -330,7 +330,7 @@ const addChildTrees = (parts: HintSources, allNodes: NodeListOf<SafeElement>): H
   const localNotOnEdge = !OnEdge, localOnFirefox = OnFirefox
   for (let i = 0, len = allNodes.length; i < len; i++) {
     let el = allNodes[i]
-    if (localOnFirefox ? (el as any).openOrClosedShadowRoot as ShadowRoot | null
+    if (localOnFirefox ? (el as any)[shadowRootKey_ff] as ShadowRoot | null
         : (!(Build.BTypes & BrowserType.Edge) || localNotOnEdge) && "lang" in el
         && (Build.BTypes & BrowserType.Chrome ? GetShadowRoot_(<HTMLElement> el, noClosedShadow)
             : GetShadowRoot_(<HTMLElement> el)) !== null
@@ -477,7 +477,7 @@ const isOtherClickable = (hints: Hint[], element: NonHTMLButFormattedElement | S
             && (!(Build.BTypes & BrowserType.Firefox) || Build.MinFFVer >= FirefoxBrowserVer.MinEnsuredShadowDOMV1)
             ? noClosedShadow === 1 ? (el as SafeHTMLElement).shadowRoot as ShadowRoot | null
               : !(Build.BTypes & ~BrowserType.Firefox) ?
-                (sr_ff = (el as any).openOrClosedShadowRoot) &&
+                (sr_ff = (el as any)[shadowRootKey_ff]) &&
                 (sr_ff instanceof SRCtor ? sr_ff : null)
               : GetShadowRoot_(el as SafeHTMLElement, 0)
             : Build.BTypes & BrowserType.Chrome ? GetShadowRoot_(el as SafeHTMLElement, noClosedShadow)

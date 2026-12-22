@@ -2,7 +2,7 @@ import {
   set_cPort, set_cRepeat, set_cOptions, needIcon_, set_cKey, cKey, get_cOptions, set_reqH_, reqH_, restoreSettings_,
   innerCSS_, framesForTab_, cRepeat, curTabId_, Completion_, CurCVer_, OnChrome, OnEdge, OnFirefox, setIcon_, blank_,
   substitute_, paste_, keyToCommandMap_, CONST_, copy_, set_cEnv, settingsCache_, vomnibarBgOptions_, replaceTeeTask_,
-  curIncognito_, inlineRunKey_, CurFFVer_, Origin2_, focusAndExecuteOn_, set_focusAndExecuteOn_, curWndId_, bgC_
+  curIncognito_, inlineRunKey_, Origin2_, focusAndExecuteOn_, set_focusAndExecuteOn_, curWndId_, bgC_
 } from "./store"
 import * as BgUtils_ from "./utils"
 import {
@@ -250,8 +250,7 @@ set_reqH_([
     if (!ref || ref.ports_.length < 2) { return false }
     const childOrigin = !OnFirefox && url.startsWith("http") ? new URL(url).origin : null
     let iport: Port | 0 | undefined, iport2: Port | 0 | undefined
-    if (OnFirefox && (Build.MinFFVer >= FirefoxBrowserVer.Min$runtime$$getFrameId
-        || CurFFVer_ > FirefoxBrowserVer.Min$runtime$$getFrameId - 1)) {
+    if (OnFirefox && frameId != null && frameId >= 0) {
       iport = ref.ports_.find(i => i.s.frameId_ === frameId)
     }
     else for (const i of ref.ports_) {

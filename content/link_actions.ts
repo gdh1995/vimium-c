@@ -1,7 +1,7 @@
 import {
   safer, fgCache, isImageUrl, isJSUrl, set_keydownEvents_, doc, chromeVer_, os_, timeout_, splitEntries_, kNextTarget,
   createRegExp, isTY, max_, min_, OnFirefox, OnChrome, safeCall, locHref, parseOpenPageUrlOptions, VTr, loc_, OnSafari,
-  clearTimeout_, promiseDefer_, OnEdge, urlSameIgnoringHash, firefoxVer_, runtime_ff, keydownEvents_, findOptByHost
+  clearTimeout_, promiseDefer_, OnEdge, urlSameIgnoringHash, runtime_ff, keydownEvents_, findOptByHost
 } from "../lib/utils"
 import {
   getVisibleClientRect_, center_, view_, selRange_, bZoom_, set_bZoom_, getZoom_, prepareCrop_, WithOldZoom
@@ -638,9 +638,7 @@ const doPostAction = (): Rect | null => {
           })
         } else {
           send_(kFgReq.execInChild, { c: showRect = kFgCmd.linkHints,
-            f: OnFirefox ? (Build.MinFFVer >= FirefoxBrowserVer.Min$runtime$$getFrameId
-                  || firefoxVer_ > FirefoxBrowserVer.Min$runtime$$getFrameId - 1)
-                ? runtime_ff!.getFrameId!(clickEl) : -1 : 0,
+            f: OnFirefox ? runtime_ff!.getFrameId ? runtime_ff!.getFrameId(clickEl) : -1 : 0,
             u: clickEl.src, n: hintCount_, k: event ? event.i : kKeyCode.None, a: hintOptions
           }, focusIframeContentWnd_.bind(0, clickEl))
         }

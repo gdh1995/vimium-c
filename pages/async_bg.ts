@@ -25,6 +25,8 @@ export const OnChrome: boolean = Build.BTypes === BrowserType.Chrome as number
     || !!(Build.BTypes & BrowserType.Chrome) && OnOther === BrowserType.Chrome
 export const OnFirefox: boolean = Build.BTypes === BrowserType.Firefox as number
     || !!(Build.BTypes & BrowserType.Firefox) && OnOther === BrowserType.Firefox
+export const OnLadybird: boolean = OnFirefox && (navigator.userAgent!.includes(GlobalConsts.LadybirdUA)
+    || "getVersion" in (browser as typeof chrome).runtime && !(browser as typeof chrome).runtime.getFrameId)
 export const OnEdge: boolean = Build.BTypes === BrowserType.Edge as number
     || !!(Build.BTypes & BrowserType.Edge) && OnOther === BrowserType.Edge
 export const OnSafari: boolean = Build.BTypes === BrowserType.Safari as number
@@ -60,7 +62,7 @@ export let PageOs_: kOS = Build.OS & (Build.OS - 1) ? kOS.UNKNOWN : (Build.OS < 
     : Math.log2(Build.OS)) as kOS
 export const setupPageOs_ = (os: kOS) => { PageOs_ = os }
 
-export const browser_: typeof chrome = OnChrome ? chrome : browser as typeof chrome
+export const browser_: typeof chrome = OnChrome || OnLadybird ? chrome : browser as typeof chrome
 if (!OnChrome && window.chrome) { window.chrome = null as never }
 
 let rawIsVApiReady_: Promise<void>

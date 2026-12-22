@@ -403,8 +403,9 @@ export const handleImageUrl = (url: `data:${string}` | "", buffer: Blob | null
       _tempBlob_mv2 && _tempBlob_mv2[1] === blobRef_mv2 && (clearTimeout(_tempBlob_mv2[0]), _tempBlob_mv2 = null)
     }
   }
+  const useFirefoxClipboard = OnFirefox && !!browser_.clipboard?.setImageData && actions !== kTeeTask.DrawAndCopy
   if (actions & kTeeTask.CopyImage) {
-    if (OnFirefox && actions !== kTeeTask.DrawAndCopy) {
+    if (useFirefoxClipboard) {
       const bufType = (url ? url.slice(5, 15) : buffer!.type).toLowerCase() === "image/jpeg" ? "jpeg" : "png"
       void (buffer ? buffer.arrayBuffer() : BgUtils_.fetchFile_(url as "data:", "arraybuffer"))
           .then((buf): void => {
@@ -421,7 +422,7 @@ export const handleImageUrl = (url: `data:${string}` | "", buffer: Blob | null
       : (url || !Build.MV3 && copyFromBlobUrl_mv2 ? Promise.resolve()
           : BgUtils_.convertToDataURL_(buffer!).then((u2): void => { url = u2 }))
       .then((): Promise<Result> => {
-        return runOnTee_(actions === kTeeTask.DrawAndCopy ? kTeeTask.DrawAndCopy : kTeeTask.CopyImage, {
+        return runOnTee_(OnFirefox || actions === kTeeTask.DrawAndCopy ? kTeeTask.DrawAndCopy : kTeeTask.CopyImage, {
           u: !Build.MV3 && copyFromBlobUrl_mv2 ? blobRef_mv2 : url, t: text,
           b: Build.BTypes && !(Build.BTypes & (Build.BTypes - 1)) ? Build.BTypes as number : OnOther_
         }, buffer!)
@@ -455,7 +456,7 @@ export const handleImageUrl = (url: `data:${string}` | "", buffer: Blob | null
   if (actions & kTeeTask.Download) {
     const port = getCurFrames_()?.top_ || cPort
     const p2 = BgUtils_.deferPromise_<unknown>()
-    if (actions & kTeeTask.CopyImage && !(OnFirefox && actions !== kTeeTask.DrawAndCopy)) {
+    if (actions & kTeeTask.CopyImage && !useFirefoxClipboard) {
       setTimeout(p2.resolve_, 800)
     } else {
       p2.resolve_(0)

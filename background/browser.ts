@@ -1,6 +1,6 @@
 import {
   CurCVer_, CurFFVer_, curIncognito_, curWndId_, newTabUrls_, OnChrome, OnEdge, OnFirefox, newTabUrl_f, blank_,
-  CONST_, IsEdg_, hasGroupPermission_ff_, bgIniting_, set_installation_, Origin2_, runOnTee_
+  OnLadybird, CONST_, IsEdg_, hasGroupPermission_ff_, bgIniting_, set_installation_, Origin2_, runOnTee_
 } from "./store"
 import { DecodeURLPart_, deferPromise_ } from "./utils"
 
@@ -16,7 +16,8 @@ export interface InfoToCreateMultiTab extends
       Partial<Pick<chrome.tabs.CreateProperties, "index" | "openerTabId" | "windowId" | "pinned">> {
     url: string; active: boolean; }
 
-export const browser_: typeof chrome = OnChrome ? chrome : browser as typeof chrome
+// Ladybird's browser.* is Promise-only; chrome.* also accepts callbacks.
+export const browser_: typeof chrome = OnChrome || OnLadybird ? chrome : browser as typeof chrome
 if (!OnChrome && globalThis.chrome) {
   globalThis.chrome = null as never
 }

@@ -1,6 +1,6 @@
 import {
   chromeVer_, doc, createRegExp, isTY, Lower, OBJECT_TYPES, OnFirefox, OnChrome, OnEdge, evenHidden_, safeCall, deref_,
-  loc_, VTr, tryCreateRegExp, isTop, queueTask_, set_findOptByHost, splitEntries_, kNextTarget, firefoxVer_
+  loc_, VTr, tryCreateRegExp, isTop, queueTask_, set_findOptByHost, splitEntries_, kNextTarget, firefoxVer_, OnLadybird
 } from "./utils"
 import { dimSize_, Point2D, selRange_ } from "./rect"
 
@@ -190,6 +190,8 @@ export const SafeEl_not_ff_ = !OnFirefox ? function (
   (el: Element | null | void, type?: PNType.DirectElement): SafeElement | null | undefined
 } : 0 as never as null
 
+export const shadowRootKey_ff = OnLadybird ? "shadowRoot" : "openOrClosedShadowRoot"
+
 export const TryGetShadowRoot_ = (el: Element, noClosed_cr?: BOOL): ShadowRoot | null =>
     htmlTag_<1>(el) ? Build.BTypes & BrowserType.Chrome ? GetShadowRoot_(el, noClosed_cr) : GetShadowRoot_(el) : null
 
@@ -199,7 +201,7 @@ export const GetShadowRoot_ = ((el: HTMLElement, noClosed_cr?: BOOL
     if (OnFirefox) {
       const sr_ff: ShadowRoot | Element | null =
           Build.MinFFVer >= FirefoxBrowserVer.MinEnsuredShadowDOMV1
-          ? (el as any).openOrClosedShadowRoot : (el as any).openOrClosedShadowRoot || null
+          ? (el as any)[shadowRootKey_ff] : (el as any)[shadowRootKey_ff] || null
       return sr_ff && (sr_ff instanceof (window.ShadowRoot as ShadowRootConstructor) ? sr_ff : null)
     }
     if (OnChrome && noClosed_cr !== 1 && (Build.MinCVer >= BrowserVer.Min$dom$$openOrClosedShadowRoot

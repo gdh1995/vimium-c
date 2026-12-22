@@ -1,7 +1,7 @@
 import {
   curTabId_, Completion_, omniPayload_, reqH_, OnFirefox, CurCVer_, IsEdg_, OnChrome, restoreSettings_, blank_,
   set_needIcon_, set_setIcon_, CONST_, installation_, updateToLocal_, set_updateToLocal_, vomnibarBgOptions_, Origin2_,
-  framesForTab_, onInit_, updateHooks_, settingsCache_
+  framesForTab_, onInit_, updateHooks_, settingsCache_, OnLadybird
 } from "./store"
 import {
   Tabs_, browser_, getCurWnd, runtimeError_, watchPermissions_, browserWebNav_, runContentScriptsOn_, import2
@@ -44,7 +44,7 @@ void settings_.ready_.then((): void => {
   }
 })
 
-Build.MV3 || setTimeout((): void => {
+; (!Build.MV3 || OnLadybird) && setTimeout((): void => {
   void import("/background/sync.js" as string)
 }, 100);
 
