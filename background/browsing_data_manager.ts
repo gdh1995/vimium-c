@@ -179,8 +179,11 @@ export const BookmarkManager_ = {
         cur.path_ = cur.path_.slice(0, -cur.title_.length) + (title || cur.id_)
         cur.title_ = title || cur.id_
         if (url2) {
-          cur.u = url2
-          cur.t = UrlDecoder_.decodeURL_(url2, cur)
+          const jsScheme = "javascript:", isJS = url2.startsWith(jsScheme)
+          cur.u = isJS ? jsScheme : url2
+          cur.jsUrl_ = isJS ? url2 : null
+          cur.jsText_ = isJS ? BgUtils_.DecodeURLPart_(url2) : null
+          cur.t = UrlDecoder_.decodeURL_(cur.u, cur)
           UrlDecoder_.continueToWork_()
         }
         if (blockListRe_ !== null) {
