@@ -96,7 +96,8 @@ set_vApi(VApi = {
   $: $sc
 })
 
-if (OnFirefox && isAsContent) {
+// Ladybird supports Firefox extensions but has no Xray wrappers.
+if (OnFirefox && isAsContent && raw_unwrap_ff(window)) {
   ((): void => {
     type Comparer = (this: void, rand2: number, testEncrypted: string) => boolean
     type SandboxGetterFunc = (this: void, comparer: Comparer, rand1: number) => VApiTy | 0 | null | undefined | void

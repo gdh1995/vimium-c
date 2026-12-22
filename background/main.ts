@@ -1,5 +1,5 @@
 import {
-  framesForTab_, framesForOmni_, OnChrome, CurCVer_, OnEdge, OnFirefox, os_, curTabId_, bgC_,
+  framesForTab_, framesForOmni_, OnChrome, CurCVer_, OnEdge, OnFirefox, OnLadybird, os_, curTabId_, bgC_,
   set_visualWordsRe_, bgIniting_, Completion_, CONST_, keyFSM_, reqH_, set_bgIniting_, set_hasGroupPermission_ff_,
   onInit_, set_onInit_, set_cPort, lastKeptTabId_, set_lastKeptTabId_, CurFFVer_
 } from "./store"
@@ -90,7 +90,8 @@ set_onInit_(((): void => {
       });
   browser_.extension.isAllowedIncognitoAccess((isAllowedAccess): void => {
     CONST_.DisallowIncognito_ = isAllowedAccess === false
-    Build.MV3 || setTimeout((): void => {
+    // Ladybird uses a background page even in MV3, so worker.js doesn't load these modules.
+    ; (!Build.MV3 || OnLadybird) && setTimeout((): void => {
       import("/background/others.js" as any)
       setTimeout((): void => {
         import("/background/browsing_data_manager.js" as any)

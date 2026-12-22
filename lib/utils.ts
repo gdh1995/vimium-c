@@ -14,6 +14,8 @@ export const OnChrome: boolean = Build.BTypes === BrowserType.Chrome as number
     || !!(Build.BTypes & BrowserType.Chrome) && OnOther_ === BrowserType.Chrome
 export const OnFirefox: boolean = Build.BTypes === BrowserType.Firefox as number
     || !!(Build.BTypes & BrowserType.Firefox) && OnOther_ === BrowserType.Firefox
+export const OnLadybird: boolean = OnFirefox && (navigator.userAgent!.includes(GlobalConsts.LadybirdUA)
+    || "getVersion" in (browser as typeof chrome).runtime && !(browser as typeof chrome).runtime.getFrameId)
 export const OnEdge: boolean = Build.BTypes === BrowserType.Edge as number
     || !!(Build.BTypes & BrowserType.Edge) && OnOther_ === BrowserType.Edge
 export const OnSafari: boolean = Build.BTypes === BrowserType.Safari as number
