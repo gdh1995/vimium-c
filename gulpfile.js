@@ -282,7 +282,10 @@ var Tasks = {
       for (const key of ["content_scripts"]) {
           manifest[key].splice(1, manifest[key].length - 1)
           if (!mv3) {
-            for (const item of manifest[key]) { delete item.match_origin_as_fallback }
+            // Firefox 128+ supports this key in MV2, too; older versions only warn about it
+            if (browser !== BrowserType.Firefox) {
+              for (const item of manifest[key]) { delete item.match_origin_as_fallback }
+            }
           } else if (browser === BrowserType.Chrome && minVer >= /* BrowserVer.MinCSAcceptWorldInManifest */ 111) {
             const cs = structuredClone(manifest[key][0])
             cs.js = ["content/extend_click_vc.js"]
@@ -321,7 +324,6 @@ var Tasks = {
     if (browser === BrowserType.Firefox) {
       delete manifest.background.persistent;
       for (const i of manifest.web_accessible_resources || []) { delete i.use_dynamic_url }
-      for (const i of manifest.content_scripts || []) { delete i.match_origin_as_fallback }
       mv3 && manifest.action && (manifest.action.default_area = "navbar")
     }
     if (optional && !(browser & BrowserType.Firefox)) {
